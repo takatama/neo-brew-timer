@@ -146,3 +146,9 @@
     stroke-dasharray: none;
   }
 }
+
+/* A lost context should not replay the transition from the dial. */
+.settled .ware,
+.settled .coffee {
+  animation: none;
+}

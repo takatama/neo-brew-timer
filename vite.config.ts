@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Neo Brew Timer',
         short_name: 'Neo Brew',
-        description: "A timer for Tetsu Kasuya's Neo Brew multi-pour drip recipe",
+        description: "An unofficial timer for the ten-pour Neo Brew recipe",
         theme_color: '#f2eadf',
         background_color: '#f2eadf',
         display: 'standalone',
@@ -35,6 +35,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Include the lazy Cup3D/three.js chunk in the initial download so
+        // even the first offline brew can finish in 3D. Execution stays lazy.
         globPatterns: ['**/*.{js,css,html,png,wav,svg,woff2}'],
       },
     }),

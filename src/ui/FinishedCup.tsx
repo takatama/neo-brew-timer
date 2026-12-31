@@ -27,13 +27,16 @@ const COFFEE = { cy: 139 + DROP, rx: 83 };
 /** Shift every y in a path by the cup's drop. */
 const drop = (d: string) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${Number(y) + DROP}`);
 
-export function FinishedCup() {
+export function FinishedCup({ settled = false }: { settled?: boolean }) {
   const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const id = (name: string) => `${raw}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
 
-  const scaleX = FACE_R / COFFEE.rx;
-  const scaleY = FACE_R / (COFFEE.rx * K);
+  // Animate the clip and the liquid together. A fixed rim would cut the
+  // full circle down to an ellipse before the tilt even starts.
+  const fromDial = (cy: number, rx: number) => ({
+    ["--from" as string]: `translate(0px, ${C - cy}px) scale(${FACE_R / rx}, ${FACE_R / (rx * K)})`,
+  });
   const body = `M${C - RIM.rx} ${RIM.cy} C${C - RIM.rx} ${RIM.cy + 70} ${C - 54} ${RIM.cy + 112} ${C} ${RIM.cy + 112}`
     + ` C${C + 54} ${RIM.cy + 112} ${C + RIM.rx} ${RIM.cy + 70} ${C + RIM.rx} ${RIM.cy} Z`;
   // Both roots of the handle reach inside the body's outline; the body is
@@ -42,7 +45,7 @@ export function FinishedCup() {
     + " C256 201 272 193 278 180 C285 163 271 154 253 161 Z");
 
   return (
-    <div className={styles.cup} aria-hidden="true">
+    <div className={settled ? `${styles.cup} ${styles.settled}` : styles.cup} aria-hidden="true">
       <svg viewBox="0 0 320 320" className={styles.svg} focusable="false">
         <defs>
           <linearGradient id={id("body")} x1="0" y1="0" x2="1" y2="0">
@@ -77,7 +80,11 @@ export function FinishedCup() {
             <rect x="0" y="0" width="320" height={140 + DROP} fill={url("steam")} />
           </mask>
           <clipPath id={id("opening")}>
-            <ellipse cx={C} cy={RIM.cy} rx={OPENING.rx} ry={OPENING.rx * K} />
+            <ellipse
+              className={styles.coffee}
+              style={fromDial(RIM.cy, OPENING.rx)}
+              cx={C} cy={RIM.cy} rx={OPENING.rx} ry={OPENING.rx * K}
+            />
           </clipPath>
           <filter id={id("blur")} x="-30%" y="-80%" width="160%" height="260%">
             <feGaussianBlur stdDeviation="6" />
@@ -109,7 +116,7 @@ export function FinishedCup() {
         <g clipPath={url("opening")}>
           <g
             className={styles.coffee}
-            style={{ ["--from" as string]: `translate(0px, ${C - COFFEE.cy}px) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})` }}
+            style={fromDial(COFFEE.cy, COFFEE.rx)}
           >
             <ellipse cx={C} cy={COFFEE.cy} rx={COFFEE.rx} ry={COFFEE.rx * K} fill={url("coffee")} />
             <ellipse cx={C} cy={COFFEE.cy} rx={COFFEE.rx - 2} ry={(COFFEE.rx - 2) * K} className={styles.crema} />

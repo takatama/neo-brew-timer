@@ -16,6 +16,7 @@ export function GuideSheet({ open, onClose, beans }: { open: boolean; onClose: (
   return (
     <Sheet open={open} onClose={onClose} title={t("guide.title")} closeLabel={t("guide.close")}>
       <p className={styles.byline}>{t("guide.byline")}</p>
+      <p className={styles.byline}>{t("guide.disclaimer")}</p>
       <p className={styles.intro}>{t("guide.intro")}</p>
 
       <section className={styles.callout}>

@@ -53,24 +53,30 @@ export class CupScene {
   private disposables: { dispose(): void }[] = [];
   private steam: { mesh: THREE.Mesh; material: THREE.ShaderMaterial }[] = [];
   private frame = 0;
-  private startedAt = 0;
+  private startedAt = -1;
   private lastRender = 0;
   private coffeeY = SAUCER_TOP + COFFEE_Y;
   private topDistance: number;
   private instant = false;
 
   constructor(canvas: HTMLCanvasElement, palette: CupPalette) {
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
+    const context = canvas.getContext("webgl2", {
       antialias: true,
       alpha: true,
       powerPreference: "low-power",
-      // Development only: lets tooling capture the canvas.
       preserveDrawingBuffer: import.meta.env.DEV,
+    });
+    if (!context) throw new Error("WebGL 2 unavailable");
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      context,
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
+    // Only the camera and non-shadow-casting steam move.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setClearColor(0x000000, 0);
@@ -100,14 +106,13 @@ export class CupScene {
       emissive: color(palette.dark ? "#1a120c" : "#2a1a10"),
       emissiveIntensity: 0.12,
     }));
-    const coffee = this.track(new THREE.MeshToonMaterial({
+    const coffee = this.track(new THREE.MeshBasicMaterial({
       map: this.track(flatCremaTexture(
         palette.coffee,
         palette.crema,
         // A gentle step toward the centre, not a bullseye.
         new THREE.Color(palette.coffee).lerp(new THREE.Color(palette.coffeeDeep), 0.5).getStyle(),
       )),
-      gradientMap: ramp,
     }));
 
     const rig = new THREE.Group();
@@ -124,7 +129,7 @@ export class CupScene {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
     });
-    surface.receiveShadow = true;
+
     rig.add(saucer, cup, handle, surface);
 
     // A fine ink line around the porcelain.
@@ -174,6 +179,7 @@ export class CupScene {
     // Mostly ambient light, so shadows are a light warm tint rather than grey.
     const key = new THREE.DirectionalLight(0xfff1de, 1.25);
     key.position.set(-3, 10, 2.5);
+    this.track(key.shadow);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.left = -3;
@@ -229,12 +235,15 @@ export class CupScene {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.render(performance.now());
+    if (this.startedAt >= 0) this.render(performance.now());
   }
 
   /** Start (or restart) the move. With `instant`, show the end state at once. */
   play(instant = false) {
     this.instant = instant;
+    // Compile shaders and draw the first pose before starting the clock.
+    this.startedAt = performance.now();
+    this.render(this.startedAt);
     this.startedAt = performance.now();
     this.loop();
   }

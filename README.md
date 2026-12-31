@@ -1,6 +1,6 @@
 # Neo Brew Timer
 
-**A calm, voice-guided timer for Tetsu Kasuya's Neo Brew**
+**An unofficial, voice-guided timer for the ten-pour Neo Brew recipe**
 
 Neo Brew Timer guides the ten-pour, 1:15 Neo Brew recipe for hands-busy
 brewing. A single dial shows what the scale should read, a ring of seconds shows
@@ -110,8 +110,23 @@ traces in `test-results/`.
 This is not phone hardware emulation. Real sound, vibration, screen wake lock,
 background behaviour and offline updates need a physical phone.
 
-In development, `__neo.seek(seconds)` in the console jumps a running brew to any
-moment for visual checks.
+### Checking the finish in development
+
+Run `npm run dev` and start a brew. The console helper `__neo.seek(seconds)`
+works after the countdown. Reload between cold-start checks to clear the
+in-memory choice of renderer.
+
+- **3D** — With WebGL 2 and normal motion, wait for the Cup3D module to
+  load (preloading starts three seconds into brewing). Run `__neo.seek(205)`
+  and watch the full dial turn into a cup over the next few seconds.
+- **SVG** — On a fresh load run `__neo.seek(210)` within the first three
+  seconds of brewing, or emulate reduced motion. Throttle the Cup3D request
+  to verify a late response leaves the current SVG in place.
+- **Recovery** — Switch light and dark modes on the finished 3D cup. It
+  should redraw without replaying the move. Run
+  `document.querySelector("canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()`
+  in a browser supporting that extension. The settled SVG should replace
+  the canvas. Select Brew again and repeat to check cleanup.
 
 ## Build
 

@@ -33,3 +33,15 @@
     opacity: 0.35;
   }
 }
+
+/* Start at the dial face (131/320). Keep the oversized saucer inside
+   a circular crop until the camera has pulled back. */
+.reveal {
+  animation: reveal 1.9s ease-in-out 220ms both;
+}
+
+@keyframes reveal {
+  0% { clip-path: circle(40.9375%); }
+  50% { clip-path: circle(49%); }
+  100% { clip-path: circle(72%); }
+}

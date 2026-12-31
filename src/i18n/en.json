@@ -4,7 +4,7 @@
     "title": "Neo Brew Timer"
   },
   "prepare": {
-    "eyebrow": "Tetsu Kasuya’s recipe",
+    "eyebrow": "Unofficial ten-pour timer",
     "headline": "Ten pours,<br/>no guesswork.",
     "lead": "Set your coffee. Every pour is called for you — when, and how much.",
     "coffee": "Coffee",
@@ -126,7 +126,8 @@
   },
   "guide": {
     "title": "Neo Brew",
-    "byline": "A recipe by Tetsu Kasuya, 2016 World Brewers Cup champion",
+    "byline": "This recipe is based on a public video by Tetsu Kasuya.",
+    "disclaimer": "This unofficial timer was developed independently. It is not affiliated with or endorsed by Tetsu Kasuya or any associated companies.",
     "intro": "Ten pours at a 1:15 ratio with the HARIO V60 Dripper Neo: a bloom, then a small pour every 15 seconds. It’s done in about three and a half minutes.",
     "numbersTitle": "Reading the numbers",
     "numbers": "Every number is the total your scale should read — not the amount to add. Zero the scale once, with the grounds in, and never again during the brew.",
@@ -146,7 +147,7 @@
       "filter": "V60 paper filters",
       "scale": "Coffee scale",
       "kettle": "Pour-over kettle",
-      "grinder": "Grinder",
+      "grinder": "1Zpresso coffee grinder",
       "beans": "Light-roast coffee"
     }
   },

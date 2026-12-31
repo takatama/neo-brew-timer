@@ -1,59 +1,57 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { FinishedCup } from "../ui/FinishedCup";
 import { CupScene, readPalette } from "./scene";
 import styles from "./Cup3D.module.css";
 
-/**
- * The finished cup in 3D, in the same square box as the dial. The camera move
- * plays once; a later change of light/dark theme redraws the end state. If
- * WebGL fails at any point, the SVG cup takes its place.
- */
 export function Cup3D() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const played = useRef(false);
+  const stage = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [dark, setDark] = useState(() => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
+  const changedTheme = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!stage.current || failed) return;
+    // Each effect owns its canvas. A lost context cannot be reused on a
+    // theme change or when Strict Mode replays this effect.
+    const canvas = document.createElement("canvas");
+    canvas.className = styles.canvas;
+    stage.current.append(canvas);
     const query = window.matchMedia?.("(prefers-color-scheme: dark)");
-    if (!query) return;
-    const update = () => setDark(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || failed) return;
-    let scene: CupScene;
+    const onTheme = () => {
+      changedTheme.current = true;
+      setDark(Boolean(query?.matches));
+    };
+    const onLost = () => setFailed(true);
+    let scene: CupScene | undefined;
+    let observer: ResizeObserver | undefined;
+    const resize = () => scene?.setSize(canvas.clientWidth, canvas.clientHeight);
+    const onVisibility = () => document.hidden ? scene?.pause() : scene?.resume();
+    canvas.addEventListener("webglcontextlost", onLost);
     try {
       scene = new CupScene(canvas, readPalette());
+      resize();
+      observer = new ResizeObserver(resize);
+      observer.observe(canvas);
+      document.addEventListener("visibilitychange", onVisibility);
+      query?.addEventListener("change", onTheme);
+      if (!changedTheme.current) canvas.classList.add(styles.reveal);
+      scene.play(changedTheme.current);
+      if (document.hidden) scene.pause();
     } catch {
       setFailed(true);
-      return;
     }
-    const resize = () => scene.setSize(canvas.clientWidth, canvas.clientHeight);
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    const onVisibility = () => (document.visibilityState === "visible" ? scene.resume() : scene.pause());
-    const onLost = () => setFailed(true);
-    document.addEventListener("visibilitychange", onVisibility);
-    canvas.addEventListener("webglcontextlost", onLost);
-    scene.play(played.current);
-    played.current = true;
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      query?.removeEventListener("change", onTheme);
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onLost);
-      scene.dispose();
+      scene?.dispose();
+      scene = undefined;
+      const gl = canvas.getContext("webgl2");
+      if (gl && !gl.isContextLost()) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
     };
   }, [dark, failed]);
 
-  if (failed) return <FinishedCup />;
-  return (
-    <div className={styles.stage} aria-hidden="true">
-      <canvas ref={canvasRef} className={styles.canvas} />
-    </div>
-  );
+  return failed ? <FinishedCup settled /> : <div ref={stage} className={styles.stage} aria-hidden="true" />;
 }
