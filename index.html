@@ -4,9 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Neo Brew Timer</title>
-    <meta name="theme-color" content="#6d4c41" />
+    <meta name="description" content="An unofficial voice-guided timer for Neo Brew: ten pours at 1:15, with every scale target called out for you." />
+    <meta property="og:title" content="Neo Brew Timer" />
+    <meta property="og:description" content="An unofficial coffee timer with voice guidance for ten pours at a 1:15 ratio." />
+    <meta name="theme-color" content="#f2eadf" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15100c" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
   <body>
+    <noscript>Neo Brew Timer needs JavaScript to keep time.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script type="application/ld+json">
@@ -14,7 +24,7 @@
         "@context": "https://schema.org",
         "@type": "Recipe",
         "name": "Neo Brew",
-        "description": "Tetsu Kasuya's Neo Brew multi-pour drip recipe using a 1:15 coffee-to-water ratio.",
+        "description": "A ten-pour Neo Brew drip recipe using a 1:15 coffee-to-water ratio.",
         "recipeCategory": "Coffee",
         "recipeCuisine": "Coffee",
         "recipeYield": "300g",

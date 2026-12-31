@@ -14,9 +14,9 @@ export default defineConfig({
       manifest: {
         name: 'Neo Brew Timer',
         short_name: 'Neo Brew',
-        description: "A timer for Tetsu Kasuya's Neo Brew multi-pour drip recipe",
-        theme_color: '#6d4c41',
-        background_color: '#FBF4F0',
+        description: "An unofficial timer for the ten-pour Neo Brew recipe",
+        theme_color: '#f2eadf',
+        background_color: '#f2eadf',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -35,27 +35,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,jpg,wav,json,svg}'],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'gstatic-fonts-cache',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        // Include the lazy Cup3D/three.js chunk in the initial download so
+        // even the first offline brew can finish in 3D. Execution stays lazy.
+        globPatterns: ['**/*.{js,css,html,png,wav,svg,woff2}'],
       },
     }),
   ],
